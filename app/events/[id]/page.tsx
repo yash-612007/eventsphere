@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft, CalendarDays, CheckCircle2, Clock, MapPin, Ticket, UserRound, Users } from 'lucide-react'
 import { EventImage } from '@/components/events/event-image'
 import { EventGrid } from '@/components/events/event-grid'
+import { Speakers } from '@/components/events/speakers'
 import { CategoryIcon } from '@/components/events/category-icon'
 import { DatabaseError } from '@/components/site/database-error'
 import {
@@ -14,7 +15,7 @@ import {
   registrationState,
 } from '@/lib/events'
 import { formatDateTime, formatDuration, formatPrice, formatTime } from '@/lib/format'
-import type { EventRecord } from '@/lib/constants'
+import { eventStatus, type EventRecord } from '@/lib/constants'
 
 type Params = Promise<{ id: string }>
 
@@ -78,7 +79,7 @@ export default async function EventDetailsPage({ params }: { params: Params }) {
               className="flex w-fit items-center gap-2 rounded-full bg-secondary px-3 py-1 text-sm font-medium hover:bg-secondary/70"
             >
               <CategoryIcon category={event.category} className="size-4 text-primary" />
-              {event.category}
+              {event.category} · {eventStatus(event)}
             </Link>
             <h1 className="font-display text-4xl leading-tight font-bold tracking-tight text-balance md:text-5xl">
               {event.title}
@@ -97,7 +98,7 @@ export default async function EventDetailsPage({ params }: { params: Params }) {
               value={`${formatTime(event.end_time)} IST${duration ? ` · ${duration}` : ''}`}
             />
             <Detail icon={MapPin} label="Venue" value={`${event.venue}, ${event.city}`} />
-            <Detail icon={Ticket} label="Entry" value={`${formatPrice(event.price)} registration`} />
+            <Detail icon={Ticket} label="Entry" value={formatPrice(event.price)} />
           </dl>
 
           <section aria-labelledby="about-heading" className="flex flex-col gap-3">
@@ -122,6 +123,7 @@ export default async function EventDetailsPage({ params }: { params: Params }) {
               </ul>
             </section>
           )}
+          <Speakers eventId={event.id} />
         </article>
 
         <aside className="lg:sticky lg:top-24 lg:w-96" aria-label="Registration">
@@ -146,7 +148,7 @@ export default async function EventDetailsPage({ params }: { params: Params }) {
                 href={`/events/${event.id}/register`}
                 className="hidden h-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground hover:bg-primary/85 md:flex"
               >
-                Register for free
+                Register
               </Link>
             ) : (
               <p role="status" className="rounded-xl bg-secondary px-4 py-3 text-center text-sm font-medium">
@@ -172,7 +174,7 @@ export default async function EventDetailsPage({ params }: { params: Params }) {
             href={`/events/${event.id}/register`}
             className="flex h-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground"
           >
-            Register for free
+            Register
           </Link>
         </div>
       )}

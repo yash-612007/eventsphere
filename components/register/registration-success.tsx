@@ -76,10 +76,10 @@ export function RegistrationSuccess({ details }: { details: SuccessDetails }) {
           View event
         </Link>
         <Link
-          href="/events"
+          href="/my-registrations"
           className="flex h-11 flex-1 items-center justify-center rounded-full bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary/85"
         >
-          Discover more events
+          My Registrations
         </Link>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { CategoryGrid } from '@/components/home/category-grid'
-import { getEvents } from '@/lib/events'
+import { categoryCounts } from '@/lib/events'
 
 export const metadata: Metadata = {
   title: 'Categories',
@@ -12,12 +12,7 @@ export const dynamic = 'force-dynamic'
 export default async function CategoriesPage() {
   let counts: Map<string, number> | undefined
   try {
-    const events = await getEvents()
-    counts = new Map()
-    for (const e of events) {
-      const key = e.category.toLowerCase()
-      counts.set(key, (counts.get(key) ?? 0) + 1)
-    }
+    counts = await categoryCounts()
   } catch {
     counts = undefined
   }

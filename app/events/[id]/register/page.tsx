@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { currentAccount } from '@/lib/auth'
+import { returnPath } from '@/lib/return-path'
+import { redirect, notFound } from 'next/navigation'
 import { ArrowLeft, CalendarDays, MapPin } from 'lucide-react'
 import { EventImage } from '@/components/events/event-image'
 import { RegisterForm } from '@/components/register/register-form'
@@ -28,6 +30,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function RegisterPage({ params }: { params: Params }) {
   const { id } = await params
+  const path = returnPath('/events/' + id + '/register')
+  if (!path) notFound()
+  const account = await currentAccount()
+  if (!account) redirect('/login?next=' + encodeURIComponent(path))
   let event: EventRecord | null
   try {
     event = await getEventById(id)
@@ -92,11 +98,11 @@ export default async function RegisterPage({ params }: { params: Params }) {
             <h1 id="register-heading" className="font-display text-3xl font-bold tracking-tight">
               Save your seat
             </h1>
-            <p className="text-muted-foreground">Registration is free and takes less than a minute.</p>
+            <p className="text-muted-foreground">This is a demo registration. No payment will be collected.</p>
           </div>
 
           {state.open ? (
-            <RegisterForm eventId={event.id} eventTitle={event.title} eventWhen={when} eventWhere={where} />
+            <RegisterForm email={account.email} fullName={account.fullName} eventId={event.id} eventTitle={event.title} eventWhen={when} eventWhere={where} />
           ) : (
             <div role="status" className="flex flex-col items-start gap-4 rounded-xl bg-secondary p-6">
               <p className="font-medium">{state.reason}</p>

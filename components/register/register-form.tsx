@@ -17,6 +17,8 @@ import {
 import { RegistrationSuccess, type SuccessDetails } from './registration-success'
 
 interface RegisterFormProps {
+  email: string
+  fullName: string
   eventId: string
   eventTitle: string
   eventWhen: string
@@ -25,7 +27,7 @@ interface RegisterFormProps {
 
 const FIELD_ORDER: RegistrationField[] = ['fullName', 'email', 'phone', 'city', 'organization', 'additionalRequirements', 'consent']
 
-export function RegisterForm({ eventId, eventTitle, eventWhen, eventWhere }: RegisterFormProps) {
+export function RegisterForm({ email, fullName, eventId, eventTitle, eventWhen, eventWhere }: RegisterFormProps) {
   const formRef = useRef<HTMLFormElement>(null)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
@@ -35,7 +37,9 @@ export function RegisterForm({ eventId, eventTitle, eventWhen, eventWhere }: Reg
 
   function focusFirstError(fieldErrors: FieldErrors) {
     const first = FIELD_ORDER.find((f) => fieldErrors[f])
-    if (first) formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus()
+    if (first) formRef.current?.querySelector<HTMLElement>(
+      first === 'consent' ? '[role="checkbox"]' : `[name="${first}"]`,
+    )?.focus()
   }
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -77,7 +81,7 @@ export function RegisterForm({ eventId, eventTitle, eventWhen, eventWhere }: Reg
           eventWhen,
           eventWhere,
         })
-        window.scrollTo({ top: 0, behavior: 'smooth' })
+        window.scrollTo({ top: 0, behavior: 'auto' })
       } else {
         setErrors(result.fieldErrors ?? {})
         setFormError(result.message)
@@ -98,12 +102,12 @@ export function RegisterForm({ eventId, eventTitle, eventWhen, eventWhere }: Reg
       )}
 
       <Field name="fullName" label="Full name" required error={errors.fullName}>
-        <Input id="fullName" name="fullName" autoComplete="name" maxLength={100} required aria-invalid={!!errors.fullName} aria-describedby={errors.fullName ? 'fullName-error' : undefined} />
+        <Input id="fullName" name="fullName" defaultValue={fullName} autoComplete="name" maxLength={100} required aria-invalid={!!errors.fullName} aria-describedby={errors.fullName ? 'fullName-error' : undefined} />
       </Field>
 
       <div className="grid gap-5 md:grid-cols-2">
         <Field name="email" label="Email address" required error={errors.email}>
-          <Input id="email" name="email" type="email" inputMode="email" autoComplete="email" maxLength={254} required aria-invalid={!!errors.email} aria-describedby={errors.email ? 'email-error' : undefined} />
+          <Input id="email" name="email" value={email} readOnly type="email" inputMode="email" autoComplete="email" maxLength={254} required aria-invalid={!!errors.email} aria-describedby={errors.email ? 'email-error' : undefined} />
         </Field>
         <Field name="phone" label="Contact number" required error={errors.phone} hint="10-digit Indian mobile, e.g. 98765 43210">
           <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={16} placeholder="+91 98765 43210" required aria-invalid={!!errors.phone} aria-describedby={errors.phone ? 'phone-error' : 'phone-hint'} />
@@ -158,7 +162,7 @@ export function RegisterForm({ eventId, eventTitle, eventWhen, eventWhere }: Reg
         className="flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground transition-colors hover:bg-primary/85 focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-70"
       >
         {isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-        {isPending ? 'Confirming your seat…' : 'Complete free registration'}
+        {isPending ? 'Confirming your seat…' : 'Complete registration'}
       </button>
       <p className="text-center text-xs text-muted-foreground">
         Fields marked <span className="text-destructive">*</span> are required.

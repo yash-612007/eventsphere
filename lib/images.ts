@@ -19,10 +19,11 @@ export function categoryFallbackImage(category: string | null | undefined) {
 export function safeImageUrl(url: string | null | undefined): string | null {
   if (!url) return null
   const trimmed = url.trim()
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed
+  if (/^\/images\/[\w./-]+$/.test(trimmed) && !trimmed.includes('..')) return trimmed
+  if (!/^https:\/\//i.test(trimmed) || trimmed.includes('\\')) return null
   try {
     const parsed = new URL(trimmed)
-    return parsed.protocol === 'https:' ? parsed.toString() : null
+    return parsed.protocol === 'https:' && !parsed.username && !parsed.password ? parsed.toString() : null
   } catch {
     return null
   }

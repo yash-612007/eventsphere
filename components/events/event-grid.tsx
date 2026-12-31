@@ -1,12 +1,12 @@
 import { EventCard } from './event-card'
 import { Skeleton } from '@/components/ui/skeleton'
-import type { EventRecord } from '@/lib/constants'
+import type { CardEvent } from '@/lib/constants'
 
-export function EventGrid({ events, priorityCount = 0 }: { events: EventRecord[]; priorityCount?: number }) {
+export function EventGrid({ events, priorityCount = 0 }: { events: CardEvent[]; priorityCount?: number }) {
   return (
-    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {events.map((event, i) => (
-        <li key={event.id}>
+        <li key={event.id} className="min-w-0">
           <EventCard event={event} priority={i < priorityCount} />
         </li>
       ))}

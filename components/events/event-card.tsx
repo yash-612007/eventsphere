@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { Clock, MapPin } from 'lucide-react'
 import { EventImage } from './event-image'
-import type { EventRecord } from '@/lib/constants'
+import { eventStatus, type CardEvent } from '@/lib/constants'
 import { formatDayMonth, formatPrice, formatShortDate, formatTime } from '@/lib/format'
 
-export function EventCard({ event, priority }: { event: EventRecord; priority?: boolean }) {
+export function EventCard({ event, priority }: { event: CardEvent; priority?: boolean }) {
   const { day, month } = formatDayMonth(event.start_time)
   const price = formatPrice(event.price)
 
@@ -39,7 +39,7 @@ export function EventCard({ event, priority }: { event: EventRecord; priority?: 
           <span className="font-display text-2xl leading-none font-bold">{day}</span>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h3 className="font-display text-lg leading-snug font-semibold text-balance">
+          <h3 className="font-display text-lg leading-snug font-semibold break-words text-balance">
             <Link
               href={`/events/${event.id}`}
               className="after:absolute after:inset-0 focus-visible:outline-none after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring/60"
@@ -51,7 +51,7 @@ export function EventCard({ event, priority }: { event: EventRecord; priority?: 
             <Clock className="size-3.5 shrink-0" aria-hidden="true" />
             <span>
               <span className="sr-only">Starts </span>
-              {formatShortDate(event.start_time)}, {formatTime(event.start_time)}
+              {formatShortDate(event.start_time)}, {formatTime(event.start_time)} · {eventStatus(event)}
             </span>
           </p>
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">

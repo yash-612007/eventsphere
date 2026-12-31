@@ -1,116 +1,106 @@
 'use client'
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { Loader2, Search, X } from 'lucide-react'
-import { CATEGORIES, CITIES, DATE_FILTERS, SORT_OPTIONS } from '@/lib/constants'
+import { Loader2, Search, Mic2, X } from 'lucide-react'
+import { CATEGORIES, CITIES, DATE_FILTERS, SORT_OPTIONS, isDateFilter } from '@/lib/constants'
+import { searchUrl, statuses, type FilterValues } from '@/lib/search'
 import { cn } from '@/lib/utils'
 
-export function ExploreFilters() {
+const control = 'h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-sm focus:ring-2 focus:ring-ring [color-scheme:dark]'
+const empty: FilterValues = { q:'',speaker:'',status:'',category:'',city:'',date:'',from:'',to:'',price:'',sort:'' }
+const dateMode = (v:FilterValues) => isDateFilter(v.date) ? v.date : v.date ? 'one' : v.from || v.to ? 'range' : ''
+
+export function ExploreFilters({ initial }: { initial:FilterValues }) {
   const router = useRouter()
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
-  const [isPending, startTransition] = useTransition()
-  const [q, setQ] = useState(searchParams.get('q') ?? '')
-  const firstRender = useRef(true)
-
-  const category = searchParams.get('category') ?? ''
-  const city = searchParams.get('city') ?? ''
-  const date = searchParams.get('date') ?? ''
-  const sort = searchParams.get('sort') ?? 'upcoming'
-
-  function update(changes: Record<string, string>) {
-    const params = new URLSearchParams(searchParams.toString())
-    for (const [key, value] of Object.entries(changes)) {
-      if (value && !(key === 'sort' && value === 'upcoming')) params.set(key, value)
-      else params.delete(key)
+  const [pending, start] = useTransition()
+  const [values,setValues] = useState(initial)
+  const [mode,setMode] = useState(dateMode(initial))
+  const timer = useRef<number | undefined>(undefined)
+  const sent = useRef(new Set<string>())
+  const source = searchUrl(initial)
+  useEffect(() => {
+    // A slow search response must not overwrite newer text still being typed.
+    if (!sent.current.delete(source)) {
+      clearTimeout(timer.current)
+      setValues(initial)
+      setMode(dateMode(initial))
     }
-    const qs = params.toString()
-    startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }))
+    sent.current.clear()
+  }, [source, initial])
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  function change(patch:Partial<FilterValues>, delay=0) {
+    clearTimeout(timer.current)
+    const next = {...values,...patch}
+    setValues(next)
+    const send = () => {
+      const url = searchUrl(next)
+      sent.current.add(url)
+      start(() => router.push(url,{scroll:false}))
+    }
+    if (delay) timer.current = window.setTimeout(send,delay)
+    else send()
   }
 
-  useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false
-      return
-    }
-    const id = window.setTimeout(() => update({ q: q.trim() }), 350)
-    return () => window.clearTimeout(id)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only re-run when the typed query changes
-  }, [q])
-
-  const hasFilters = Boolean(searchParams.get('q') || category || city || date || sort !== 'upcoming')
-
+  const active = Object.entries(values).filter(([,value])=>value)
+  const dateLabel = DATE_FILTERS.find(d=>d.value===values.date)?.label
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4">
-      <div className="flex flex-col gap-3 md:flex-row">
-        <label className="flex h-11 flex-1 items-center gap-2 rounded-xl border border-input bg-background px-3 focus-within:ring-3 focus-within:ring-ring/50">
-          {isPending ? (
-            <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
-          ) : (
-            <Search className="size-4 text-muted-foreground" aria-hidden="true" />
-          )}
-          <span className="sr-only">Search events</span>
-          <input
-            type="search"
-            value={q}
-            maxLength={80}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search by title, venue or organizer"
-            className="h-full w-full bg-transparent text-base focus:outline-none"
-          />
-        </label>
-        <div className="grid grid-cols-3 gap-3 md:flex">
-          <FilterSelect label="City" value={city} onChange={(v) => update({ city: v })}>
-            <option value="">All cities</option>
-            {CITIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </FilterSelect>
-          <FilterSelect label="Date" value={date} onChange={(v) => update({ date: v })}>
-            <option value="">Any date</option>
-            {DATE_FILTERS.map((d) => (
-              <option key={d.value} value={d.value}>
-                {d.label}
-              </option>
-            ))}
-          </FilterSelect>
-          <FilterSelect label="Sort" value={sort} onChange={(v) => update({ sort: v })}>
-            {SORT_OPTIONS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </FilterSelect>
-        </div>
+    <section aria-label="Search and filters" aria-busy={pending} className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {(['q','speaker'] as const).map(key=>{
+          const label = key==='q'?'Search by event name':'Search by speaker name'
+          const Icon = key==='q'?Search:Mic2
+          return <label key={key} className="flex h-12 items-center gap-3 rounded-xl border border-input bg-background px-4 focus-within:ring-2 focus-within:ring-ring">
+            <Icon aria-hidden className="size-4 shrink-0 text-primary"/>
+            <input type="search" maxLength={80} className="min-w-0 flex-1 bg-transparent outline-none"
+              placeholder={label} aria-label={label} value={values[key]}
+              onChange={e=>change({[key]:e.target.value},350)}
+              onKeyDown={e=>{if(e.key==='Enter') change({})}}/>
+          </label>
+        })}
       </div>
-
-      <div className="flex items-center gap-2 overflow-x-auto scrollbar-none" role="group" aria-label="Category">
-        <CategoryChip active={!category} onClick={() => update({ category: '' })}>
-          All
-        </CategoryChip>
-        {CATEGORIES.map((c) => (
-          <CategoryChip key={c} active={category.toLowerCase() === c.toLowerCase()} onClick={() => update({ category: c })}>
-            {c}
-          </CategoryChip>
-        ))}
-        {hasFilters && (
-          <button
-            type="button"
-            onClick={() => {
-              setQ('')
-              startTransition(() => router.replace(pathname, { scroll: false }))
-            }}
-            className="ml-auto flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <X className="size-4" aria-hidden="true" />
-            Clear
-          </button>
-        )}
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Event status">
+        {statuses.map(value=><CategoryChip key={value} active={(values.status||'all')===value}
+          onClick={()=>change({status:value==='all'?'':value})}>{value==='all'?'All events':value[0].toUpperCase()+value.slice(1)}</CategoryChip>)}
+        {pending && <Loader2 role="status" aria-label="Updating events" className="size-4 animate-spin"/>}
       </div>
-    </div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <FilterSelect label="Category" value={values.category} onChange={category=>change({category})}>
+          <option value="">All categories</option>{CATEGORIES.map(c=><option key={c}>{c}</option>)}
+        </FilterSelect>
+        <FilterSelect label="City" value={values.city} onChange={city=>change({city})}>
+          <option value="">All cities</option>{CITIES.map(c=><option key={c}>{c}</option>)}
+        </FilterSelect>
+        <FilterSelect label="Date · IST" value={mode} onChange={value=>{
+          setMode(value)
+          change({date:isDateFilter(value)?value:'',from:'',to:''})
+        }}>
+          <option value="">Any date</option><option value="one">Specific date</option><option value="range">Date range</option>
+          {DATE_FILTERS.map(d=><option key={d.value} value={d.value}>{d.label}</option>)}
+        </FilterSelect>
+        <FilterSelect label="Price" value={values.price} onChange={price=>change({price})}>
+          <option value="">Any price</option><option value="free">Free</option><option value="paid">Paid</option>
+        </FilterSelect>
+        <FilterSelect label="Sort by" value={values.sort||'earliest'} onChange={sort=>change({sort:sort==='earliest'?'':sort})}>
+          {SORT_OPTIONS.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}
+        </FilterSelect>
+      </div>
+      {(mode==='one'||mode==='range') && <div className="grid gap-3 sm:grid-cols-2">
+        {(mode==='one'?['date'] as const:['from','to'] as const).map(key=>
+          <label key={key} className="grid gap-1 text-sm">{key==='date'?'Event date':key==='from'?'From':'Through'} (IST)
+            <input type="date" className={control} value={values[key]} onChange={e=>change({[key]:e.target.value})}/>
+          </label>)}
+      </div>}
+      {(active.length>0||mode) && <div className="flex flex-wrap items-center gap-2">
+        {active.map(([key,value])=><button key={key} className="flex max-w-full items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs"
+          onClick={()=>{if(key==='date')setMode(''); change({[key]:''})}}>
+          <span className="truncate">{key==='q'?'Event':key} · {key==='sort'?SORT_OPTIONS.find(o=>o.value===value)?.label:key==='date'?dateLabel||value:value}</span>
+          <X className="size-3 shrink-0" aria-label="Remove"/>
+        </button>)}
+        <button className="ml-auto text-sm font-medium text-primary hover:underline" onClick={()=>{setMode('');change(empty)}}>Clear all filters</button>
+      </div>}
+    </section>
   )
 }
 
@@ -126,12 +116,12 @@ function FilterSelect({
   children: React.ReactNode
 }) {
   return (
-    <label className="flex flex-col">
-      <span className="sr-only">{label}</span>
+    <label className="flex min-w-0 flex-col gap-1.5">
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm focus:ring-3 focus:ring-ring/50 focus:outline-none md:w-40 [&>option]:bg-card"
+        className={control}
       >
         {children}
       </select>

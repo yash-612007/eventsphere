@@ -1,7 +1,11 @@
 'use server'
 
 import { getEventById } from '@/lib/events'
-import { DatabaseUnavailableError, getAdminClient } from '@/lib/supabase/server-clients'
+import { authClient, currentAccount } from '@/lib/auth'
+import { redirect } from 'next/navigation'
+import { returnPath } from '@/lib/return-path'
+import { revalidatePath } from 'next/cache'
+import { DatabaseUnavailableError } from '@/lib/supabase/server-clients'
 import {
   collectFieldErrors,
   registrationSchema,
@@ -17,7 +21,8 @@ export type RegistrationResult =
   | { ok: false; message: string; fieldErrors?: FieldErrors }
 
 const BUSINESS_ERRORS: Record<string, string> = {
-  ALREADY_REGISTERED: 'This email address is already registered for this event.',
+  ALREADY_REGISTERED: 'This account or email is already registered for this event.',
+  ACCOUNT_REQUIRED: 'Confirm your email address and sign in again.',
   EVENT_FULL: 'Sorry, this event is fully booked.',
   REGISTRATION_CLOSED: 'Registration for this event has closed.',
   EVENT_STARTED: 'This event has already started.',
@@ -26,7 +31,15 @@ const BUSINESS_ERRORS: Record<string, string> = {
 }
 
 export async function registerForEvent(input: RegistrationInput): Promise<RegistrationResult> {
-  const parsed = registrationSchema.safeParse(input)
+  const account = await currentAccount()
+  if (!account) {
+    const next = returnPath('/events/' + String(input?.eventId) + '/register')
+    redirect('/login?next=' + encodeURIComponent(next))
+  }
+  if (typeof input?.email !== 'string' || input.email.toLowerCase() !== account.email.toLowerCase()) {
+    return { ok: false, message: 'Your account changed. Reload this page before registering.' }
+  }
+  const parsed = registrationSchema.safeParse({ ...input, email: account.email })
   if (!parsed.success) {
     return {
       ok: false,
@@ -46,7 +59,8 @@ export async function registerForEvent(input: RegistrationInput): Promise<Regist
       return { ok: false, message: BUSINESS_ERRORS.REGISTRATION_CLOSED }
     }
 
-    const { data: rows, error } = await getAdminClient().rpc('register_for_event', {
+    const client = await authClient()
+    const { data: rows, error } = await client.rpc('register_for_event', {
       p_event_id: data.eventId,
       p_full_name: data.fullName,
       p_email: data.email,
@@ -79,6 +93,8 @@ export async function registerForEvent(input: RegistrationInput): Promise<Regist
       return { ok: false, message: 'We could not confirm your registration. Please try again.' }
     }
 
+    revalidatePath('/my-registrations')
+    revalidatePath('/events/' + data.eventId)
     return {
       ok: true,
       registration: {
