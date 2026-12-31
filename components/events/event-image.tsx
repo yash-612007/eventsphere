@@ -14,7 +14,9 @@ interface EventImageProps {
 
 export function EventImage({ src, category, alt, className, priority }: EventImageProps) {
   const fallback = categoryFallbackImage(category)
-  const [current, setCurrent] = useState(() => safeImageUrl(src) ?? fallback)
+  const [failed, setFailed] = useState<string | null>(null)
+  const requested = safeImageUrl(src)
+  const current = requested && requested !== failed ? requested : fallback
 
   return (
     // eslint-disable-next-line @next/next/no-img-element -- arbitrary remote hosts from the database
@@ -26,7 +28,7 @@ export function EventImage({ src, category, alt, className, priority }: EventIma
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => {
-        if (current !== fallback) setCurrent(fallback)
+        if (current !== fallback) setFailed(current)
       }}
       className={cn('size-full object-cover', className)}
     />

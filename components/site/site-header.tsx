@@ -2,8 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
-import { Menu, Search, X } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Menu, X } from 'lucide-react'
+import { logout } from '@/app/auth/actions'
 import { Logo } from './logo'
 import { cn } from '@/lib/utils'
 
@@ -13,21 +14,31 @@ const NAV = [
   { href: '/categories', label: 'Categories' },
 ]
 
-export function SiteHeader() {
+export function SiteHeader({ role }: { role: 'user' | 'admin' | null }) {
+  const links = [...NAV]
+  if (role) links.push({ href: '/my-registrations', label: 'My Registrations' })
+  if (role === 'admin') links.push({ href: '/admin', label: 'Admin' })
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur-lg">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
+    <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur-lg"
+      onKeyDown={e => {
+        if (open && e.key === 'Escape') {
+          setOpen(false)
+          trigger.current?.focus()
+        }
+      }}>
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-3 sm:gap-4 md:px-6">
         <Logo />
 
-        <nav aria-label="Main" className="hidden md:block">
+        <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-1">
-            {NAV.map((item) => (
+            {links.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
@@ -45,16 +56,20 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/events"
-            className="hidden items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85 sm:flex"
-          >
-            <Search className="size-4" aria-hidden="true" />
-            Find events
-          </Link>
+          {role ? (
+            <form action={logout}>
+              <button className="whitespace-nowrap rounded-full bg-secondary px-3 py-2 text-sm font-medium hover:bg-muted">Log out</button>
+            </form>
+          ) : (
+            <>
+              <Link href="/login" onClick={()=>setOpen(false)} className="whitespace-nowrap px-2 text-sm font-medium hover:text-primary">Log in</Link>
+              <Link href="/signup" className="hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/85 sm:block">Sign up</Link>
+            </>
+          )}
           <button
+            ref={trigger}
             type="button"
-            className="flex size-10 items-center justify-center rounded-full text-foreground hover:bg-secondary md:hidden"
+            className="flex size-10 items-center justify-center rounded-full text-foreground hover:bg-secondary lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -66,9 +81,9 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-border md:hidden">
+        <nav id="mobile-nav" aria-label="Mobile" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border lg:hidden">
           <ul className="mx-auto flex max-w-7xl flex-col gap-1 p-4">
-            {NAV.map((item) => (
+            {(role ? links : [...links, { href: '/signup', label: 'Sign up' }]).map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}

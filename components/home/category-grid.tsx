@@ -7,11 +7,11 @@ export function CategoryGrid({ counts }: { counts?: Map<string, number> }) {
   return (
     <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-7">
       {CATEGORIES.map((category) => {
-        const count = counts?.get(category.toLowerCase())
+        const count = counts ? counts.get(category.toLowerCase()) ?? 0 : undefined
         return (
           <li key={category}>
             <Link
-              href={`/events?category=${encodeURIComponent(category)}`}
+              href={`/events?status=upcoming&category=${encodeURIComponent(category)}`}
               className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-2xl border border-border p-4 focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}

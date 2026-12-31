@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Bricolage_Grotesque, Geist } from 'next/font/google'
 import { SiteHeader } from '@/components/site/site-header'
+import { currentAccount } from '@/lib/auth'
 import { SiteFooter } from '@/components/site/site-footer'
 import './globals.css'
 
@@ -27,7 +28,7 @@ export const viewport: Viewport = {
   themeColor: '#0B1120',
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
@@ -41,7 +42,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <SiteHeader />
+        <SiteHeader role={(await currentAccount())?.role ?? null} />
         <main id="main" className="flex-1">
           {children}
         </main>

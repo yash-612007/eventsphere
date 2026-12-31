@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 const SECTIONS = [
   {
     title: 'What we collect',
-    body: 'When you register, we store your name, email address, phone number and any optional details you provide (city, organization and additional requirements) together with the event you registered for.',
+    body: 'New registrations are linked to your signed-in account. We store your name, email address, phone number and any optional details you provide (city, organization and additional requirements) together with the event you registered for.',
   },
   {
     title: 'How we use it',
@@ -16,7 +16,7 @@ const SECTIONS = [
   },
   {
     title: 'One registration per event',
-    body: 'Each email address can register once per event. Registrations are free and subject to available capacity and the registration deadline.',
+    body: 'Each account and email address can register once per event. Registrations are free and subject to available capacity and the registration deadline.',
   },
   {
     title: 'Demo listings',

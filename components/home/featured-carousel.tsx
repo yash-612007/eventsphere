@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight, MapPin, Pause, Play } from 'lucide-react'
 import { EventImage } from '@/components/events/event-image'
 import type { EventRecord } from '@/lib/constants'
@@ -9,18 +9,22 @@ import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 const INTERVAL_MS = 6000
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)')
+function subscribeMotion(update: () => void) {
+  const media = reducedMotion()
+  media.addEventListener('change', update)
+  return () => media.removeEventListener('change', update)
+}
 
 export function FeaturedCarousel({ events }: { events: EventRecord[] }) {
   const [index, setIndex] = useState(0)
-  const [playing, setPlaying] = useState(true)
+  const reduced = useSyncExternalStore(subscribeMotion, () => reducedMotion().matches, () => true)
+  const [override, setOverride] = useState<boolean>()
+  const playing = override ?? !reduced
   const [hovered, setHovered] = useState(false)
   const count = events.length
 
   const go = useCallback((next: number) => setIndex(((next % count) + count) % count), [count])
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(false)
-  }, [])
 
   useEffect(() => {
     if (!playing || hovered || count < 2) return
@@ -40,7 +44,7 @@ export function FeaturedCarousel({ events }: { events: EventRecord[] }) {
       onFocusCapture={() => setHovered(true)}
       onBlurCapture={() => setHovered(false)}
     >
-      <div className="relative aspect-[4/5] sm:aspect-[16/9] lg:aspect-[21/9]">
+      <div className="relative w-full min-h-[30rem] sm:aspect-[16/9] sm:min-h-[26rem] lg:aspect-[21/9]">
         {events.map((event, i) => (
           <div
             key={event.id}
@@ -60,7 +64,7 @@ export function FeaturedCarousel({ events }: { events: EventRecord[] }) {
               <span className="w-fit rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
                 Featured · {event.category}
               </span>
-              <h3 className="font-display text-3xl leading-tight font-bold text-balance md:text-5xl">{event.title}</h3>
+              <h3 className="line-clamp-4 font-display text-2xl leading-tight font-bold break-words text-balance sm:text-3xl lg:text-5xl">{event.title}</h3>
               <div className="flex flex-col gap-1 text-sm text-foreground/85 md:flex-row md:gap-4">
                 <span>{formatDateTime(event.start_time)}</span>
                 <span className="flex items-center gap-1">
@@ -73,7 +77,7 @@ export function FeaturedCarousel({ events }: { events: EventRecord[] }) {
                   href={`/events/${event.id}/register`}
                   className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/85"
                 >
-                  Register free
+                  Register
                 </Link>
                 <Link
                   href={`/events/${event.id}`}
@@ -106,7 +110,7 @@ export function FeaturedCarousel({ events }: { events: EventRecord[] }) {
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <CarouselButton label={playing ? 'Pause slideshow' : 'Play slideshow'} onClick={() => setPlaying((p) => !p)}>
+            <CarouselButton label={playing ? 'Pause slideshow' : 'Play slideshow'} onClick={() => setOverride(!playing)}>
               {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
             </CarouselButton>
             <CarouselButton label="Previous slide" onClick={() => go(index - 1)}>

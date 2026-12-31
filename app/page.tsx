@@ -6,39 +6,29 @@ import { CategoryGrid } from '@/components/home/category-grid'
 import { EventGrid } from '@/components/events/event-grid'
 import { SectionHeader } from '@/components/site/section-header'
 import { DatabaseError } from '@/components/site/database-error'
-import { DatabaseUnavailableError, getConfirmedCounts, getEvents } from '@/lib/events'
+import { DatabaseUnavailableError, categoryCounts, trendingEvents, getEvents } from '@/lib/events'
 import type { EventRecord } from '@/lib/constants'
 
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  let events: EventRecord[] = []
+  let upcoming: EventRecord[] = []
+  let featured: EventRecord[] = []
+  let counts: Map<string,number> | undefined
+  let trending: Awaited<ReturnType<typeof trendingEvents>> = []
   let dbError: DatabaseUnavailableError | null = null
   try {
-    events = await getEvents()
+    ;[upcoming, featured, counts, trending] = await Promise.all([
+      getEvents({ upcoming: true, limit: 6 }),
+      getEvents({ upcoming: true, featured: true, limit: 5 }),
+      categoryCounts().catch(() => undefined),
+      trendingEvents().catch(() => []),
+    ])
   } catch (error) {
     if (error instanceof DatabaseUnavailableError) dbError = error
     else throw error
   }
-
-  const featured = events.filter((e) => e.is_featured).slice(0, 5)
-  const carouselEvents = featured.length > 0 ? featured : events.slice(0, 4)
-  const upcoming = events.slice(0, 6)
-
-  const counts = dbError ? null : await getConfirmedCounts(events.map((e) => e.id))
-  const trending =
-    counts && [...counts.values()].some((n) => n > 0)
-      ? [...events]
-          .filter((e) => (counts.get(e.id) ?? 0) > 0)
-          .sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0))
-          .slice(0, 3)
-      : []
-
-  const categoryCounts = new Map<string, number>()
-  for (const e of events) {
-    const key = e.category.toLowerCase()
-    categoryCounts.set(key, (categoryCounts.get(key) ?? 0) + 1)
-  }
+  const carouselEvents = featured.length ? featured : upcoming.slice(0, 4)
 
   return (
     <>
@@ -66,10 +56,9 @@ export default async function HomePage() {
       <div className="mx-auto flex max-w-7xl flex-col gap-20 px-4 md:px-6">
         {dbError ? (
           <DatabaseError message={dbError.message} code={dbError.code} />
-        ) : events.length === 0 ? (
-          <EmptyUpcoming />
         ) : (
           <>
+            {upcoming.length === 0 ? <EmptyUpcoming /> : <>
             <FeaturedCarousel events={carouselEvents} />
 
             <section aria-labelledby="upcoming-heading" className="flex flex-col gap-8">
@@ -77,17 +66,18 @@ export default async function HomePage() {
                 id="upcoming-heading"
                 title="Upcoming events"
                 description="The next things happening across our cities, soonest first."
-                href="/events"
+                href="/events?status=upcoming"
               />
               <EventGrid events={upcoming} />
             </section>
+            </>}
 
             {trending.length > 0 && (
               <section aria-labelledby="trending-heading" className="flex flex-col gap-8">
                 <SectionHeader
                   id="trending-heading"
                   title="Trending now"
-                  description="Events filling up fastest this week."
+                  description="Active events with the most confirmed registrations."
                   href="/events"
                   linkLabel="Explore more"
                 />
@@ -127,7 +117,7 @@ export default async function HomePage() {
             href="/categories"
             linkLabel="All categories"
           />
-          <CategoryGrid counts={dbError ? undefined : categoryCounts} />
+          <CategoryGrid counts={counts} />
         </section>
 
         <section
@@ -139,7 +129,7 @@ export default async function HomePage() {
               Every registration is free.
             </h2>
             <p className="max-w-xl leading-relaxed text-muted-foreground">
-              No accounts, no fees. Just pick an event, tell us who you are, and get your registration ID instantly.
+              Sign in to save your seat and find your registration details in one place.
             </p>
           </div>
           <Link

@@ -45,13 +45,13 @@
   --card-foreground: #e8eaf2;
   --popover: #121a2e;
   --popover-foreground: #e8eaf2;
-  --primary: #8b5cf6;
+  --primary: #7845df;
   --primary-foreground: #ffffff;
   --secondary: #1a2440;
   --secondary-foreground: #e8eaf2;
   --muted: #1a2440;
   --muted-foreground: #9aa4bd;
-  --accent: #ec4899;
+  --accent: #c52977;
   --accent-foreground: #ffffff;
   --destructive: #f87171;
   --success: #34d399;
@@ -67,6 +67,7 @@
   }
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
   body {
     @apply bg-background text-foreground font-sans;
@@ -82,6 +83,13 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Keep text legible against navy independently of solid button fills. */
+@layer utilities {
+  .text-primary { color: #bba2ff; }
+  .text-accent { color: #fb82ba; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 }
 
 /* Faint stage-floor grid behind the hero, fading out toward the edges */

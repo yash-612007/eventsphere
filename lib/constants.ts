@@ -19,8 +19,12 @@ export const DATE_FILTERS = [
 ] as const
 
 export const SORT_OPTIONS = [
-  { value: 'upcoming', label: 'Upcoming first' },
-  { value: 'latest', label: 'Recently added' },
+  { value: 'earliest', label: 'Earliest start' },
+  { value: 'latest', label: 'Latest start' },
+  { value: 'az', label: 'Event name A–Z' },
+  { value: 'za', label: 'Event name Z–A' },
+  { value: 'low', label: 'Price low to high' },
+  { value: 'high', label: 'Price high to low' },
 ] as const
 
 export type Category = (typeof CATEGORIES)[number]
@@ -63,4 +67,10 @@ export function isDateFilter(value: string | undefined): value is DateFilter {
 
 export function isSortOption(value: string | undefined): value is SortOption {
   return !!value && SORT_OPTIONS.some((s) => s.value === value)
+}
+
+export type CardEvent = Pick<EventRecord, 'id'|'title'|'category'|'start_time'|'end_time'|'price'|'venue'|'city'|'image_url'>
+
+export function eventStatus(event: Pick<EventRecord, 'start_time'|'end_time'>, now = Date.now()) {
+  return now < Date.parse(event.start_time) ? 'Upcoming' : now < Date.parse(event.end_time) ? 'Ongoing' : 'Finished'
 }

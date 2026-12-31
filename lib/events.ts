@@ -1,30 +1,22 @@
 import 'server-only'
+import { cache } from 'react'
 import type { PostgrestError } from '@supabase/supabase-js'
 import {
   DatabaseUnavailableError,
   getAdminClient,
   getPublicClient,
 } from '@/lib/supabase/server-clients'
-import type { DateFilter, EventRecord, SortOption } from '@/lib/constants'
-import { addDays, istDayStart, istWeekday } from '@/lib/format'
+import type { CardEvent, EventRecord } from '@/lib/constants'
+import type { SearchFilters } from '@/lib/search'
 
 const EVENT_COLUMNS =
   'id,title,category,description,image_url,start_time,end_time,venue,city,organizer,price,capacity,registration_deadline,highlights,is_featured,created_at'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-export interface EventFilters {
-  q?: string
-  category?: string
-  city?: string
-  date?: DateFilter
-  sort?: SortOption
-  limit?: number
-}
-
 function toDatabaseError(error: PostgrestError | Error): DatabaseUnavailableError {
   const code = 'code' in error ? error.code : undefined
-  console.error('[EventSphere] Supabase query failed:', code, error.message)
+  console.error('[EventSphere] Supabase query failed:', code ?? 'unavailable')
   if (code === 'PGRST205' || code === '42P01') {
     return new DatabaseUnavailableError(
       'The events table was not found in the connected Supabase project.',
@@ -34,72 +26,52 @@ function toDatabaseError(error: PostgrestError | Error): DatabaseUnavailableErro
   return new DatabaseUnavailableError('We could not reach the event database.', code)
 }
 
-function dateRange(filter: DateFilter, now: Date): [Date, Date] {
-  const today = istDayStart(now)
-  switch (filter) {
-    case 'today':
-      return [today, addDays(today, 1)]
-    case 'tomorrow':
-      return [addDays(today, 1), addDays(today, 2)]
-    case 'weekend': {
-      const weekday = istWeekday(now)
-      const saturday =
-        weekday === 6 ? today : weekday === 0 ? addDays(today, -1) : addDays(today, 6 - weekday)
-      return [saturday, addDays(saturday, 2)]
-    }
-    case 'week':
-      return [now, addDays(now, 7)]
-    case 'month':
-      return [now, addDays(now, 30)]
-  }
+export async function searchEvents(filters: SearchFilters) {
+  const { data, error } = await getPublicClient().rpc('search_events', {
+    p_title: filters.q, p_speaker: filters.speaker, p_status: filters.status,
+    p_category: filters.category, p_city: filters.city, p_price: filters.price,
+    p_from: filters.from || null, p_to: filters.to || null,
+    p_sort: filters.sort, p_page: filters.page, p_size: 12,
+  })
+  if (error) throw toDatabaseError(error)
+  return data as { events: CardEvent[]; total: number; page: number; size: number }
 }
 
-/** Strips characters that carry meaning in PostgREST filter syntax. */
-function sanitizeSearch(q: string) {
-  return q.replace(/[,()*%\\:"'.]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80)
+export async function categoryCounts() {
+  const { data, error } = await getPublicClient().rpc('upcoming_category_counts')
+  if (error) throw toDatabaseError(error)
+  return new Map<string,number>(data.map((r: {category_key:string;total:number}) => [r.category_key, r.total]))
 }
 
-export async function getEvents(filters: EventFilters = {}): Promise<EventRecord[]> {
-  const supabase = getPublicClient()
-  const now = new Date()
-  let query = supabase.from('events').select(EVENT_COLUMNS).gte('end_time', now.toISOString())
+export async function trendingEvents(): Promise<Pick<EventRecord,'id'|'title'|'city'|'category'>[]> {
+  const { data, error } = await getAdminClient().rpc('trending_events')
+  if (error) throw toDatabaseError(error)
+  return data ?? []
+}
 
-  const q = filters.q ? sanitizeSearch(filters.q) : ''
-  if (q) {
-    const pattern = `%${q}%`
-    query = query.or(
-      `title.ilike.${pattern},description.ilike.${pattern},venue.ilike.${pattern},organizer.ilike.${pattern},category.ilike.${pattern}`,
-    )
-  }
+export async function getEvents(filters: {category?: string; city?: string; featured?: boolean; upcoming?: boolean; limit:number}): Promise<EventRecord[]> {
+  let query = getPublicClient().from('events').select(EVENT_COLUMNS).is('archived_at',null)
+    .gt(filters.upcoming ? 'start_time' : 'end_time', new Date().toISOString())
   if (filters.category) query = query.ilike('category', filters.category)
   if (filters.city) query = query.ilike('city', filters.city)
-  if (filters.date) {
-    const [from, to] = dateRange(filters.date, now)
-    query = query.gte('start_time', from.toISOString()).lt('start_time', to.toISOString())
-  }
-
-  query =
-    filters.sort === 'latest'
-      ? query.order('created_at', { ascending: false })
-      : query.order('start_time', { ascending: true })
-
-  if (filters.limit) query = query.limit(filters.limit)
-
-  const { data, error } = await query
+  if (filters.featured) query = query.eq('is_featured',true)
+  const { data, error } = await query.order('start_time').order('id').limit(filters.limit)
   if (error) throw toDatabaseError(error)
   return (data ?? []) as EventRecord[]
 }
 
-export async function getEventById(id: string): Promise<EventRecord | null> {
+// Share detail/metadata reads only within this server render, never across users.
+export const getEventById = cache(async (id: string): Promise<EventRecord | null> => {
   if (!UUID.test(id)) return null
   const { data, error } = await getPublicClient()
     .from('events')
     .select(EVENT_COLUMNS)
+    .is('archived_at', null)
     .eq('id', id)
     .maybeSingle()
   if (error) throw toDatabaseError(error)
   return (data as EventRecord | null) ?? null
-}
+})
 
 export async function getRelatedEvents(event: EventRecord, limit = 4): Promise<EventRecord[]> {
   const sameCategory = await getEvents({ category: event.category, limit: limit + 1 })

@@ -20,7 +20,7 @@ const clientOptions = {
 
 // Deliberately reads only the EVENTSPHERE_* variables. The auto-generated
 // Supabase integration variables point to a different, empty project.
-function getEventSphereUrl() {
+export function getEventSphereUrl() {
   const url = process.env.NEXT_PUBLIC_EVENTSPHERE_SUPABASE_URL?.trim().replace(/\/$/, '')
   if (url && url !== 'https://zjbhaeogmbopjpupdyfy.supabase.co') {
     throw new DatabaseUnavailableError('Unexpected EventSphere project.', 'CONFIG_INVALID')
