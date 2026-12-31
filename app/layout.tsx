@@ -3,7 +3,6 @@ import type { Metadata, Viewport } from 'next'
 import { Bricolage_Grotesque, Geist } from 'next/font/google'
 import { SiteHeader } from '@/components/site/site-header'
 import { SiteFooter } from '@/components/site/site-footer'
-import { DemoNotice } from '@/components/site/demo-notice'
 import './globals.css'
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })
@@ -42,7 +41,6 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <DemoNotice />
         <SiteHeader />
         <main id="main" className="flex-1">
           {children}
