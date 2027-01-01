@@ -1,4 +1,5 @@
 import 'server-only'
+import { approvedEndpoint } from './environment'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 export class DatabaseUnavailableError extends Error {
@@ -18,12 +19,11 @@ const clientOptions = {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 }
 
-// Deliberately reads only the EVENTSPHERE_* variables. The auto-generated
-// Supabase integration variables point to a different, empty project.
+// Do not fall back to automatically injected Supabase integration variables.
 export function getEventSphereUrl() {
-  const url = process.env.NEXT_PUBLIC_EVENTSPHERE_SUPABASE_URL?.trim().replace(/\/$/, '')
-  if (url && url !== 'https://zjbhaeogmbopjpupdyfy.supabase.co') {
-    throw new DatabaseUnavailableError('Unexpected EventSphere project.', 'CONFIG_INVALID')
+  const url = approvedEndpoint(process.env)
+  if (!url) {
+    throw new DatabaseUnavailableError('Invalid EventSphere environment or project.', 'CONFIG_INVALID')
   }
   return url
 }

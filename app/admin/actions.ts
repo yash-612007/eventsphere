@@ -18,9 +18,9 @@ const eventSchema = z.object({
   title: required(180), category: z.enum(CATEGORIES), description: required(10000),
   image_url: image, start_time: date, end_time: date, venue: required(250),
   city: z.enum(CITIES), organizer: required(160),
-  price: z.string().regex(/^\d{1,9}(\.\d{1,2})?$/, 'Enter a non-negative price with up to two decimals.').transform(Number),
-  capacity: z.union([z.literal('').transform(()=>null),z.string().regex(/^[1-9]\d{0,8}$/, 'Enter a positive whole number.').transform(Number)]),
-  registration_deadline: z.union([z.literal('').transform(()=>null),date]),
+  price: z.string().regex(/^\d{1,8}(\.\d{1,2})?$/, 'Enter up to eight digits and two decimals.').transform(Number),
+  capacity: z.string().regex(/^[1-9]\d{0,8}$/, 'Enter a positive whole number.').transform(Number),
+  registration_deadline: date,
   highlights: z.string().max(5000).transform(s=>s.split(/\r?\n/).map(line=>line.trim()).filter(Boolean)),
   is_featured: z.boolean(),
 })

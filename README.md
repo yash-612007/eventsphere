@@ -14,23 +14,23 @@ EventSphere is a responsive event directory and registration app. Guests can exp
 
 Use Node 24 (tested with 24.14). From the repository root install with `npx --yes pnpm@12.3.4 install --frozen-lockfile` per packageManager, or use `npm ci` with package-lock.json in a separate clean checkout. Keep both locks synchronized. Use one installer per checkout.
 
-Create an ignored .env.local with these names populated privately from the same approved Supabase project.
+Use .env.example for local development. Keep an existing ignored .env.local and add only the missing configuration names. Use matching DEV keys.
 
 | Variable | Purpose |
 | --- | --- |
+| EVENTSPHERE_ENVIRONMENT | development locally and on DEV, production on PROD |
+| EVENTSPHERE_EXPECTED_PROJECT_REF | Independently approved project reference |
 | NEXT_PUBLIC_EVENTSPHERE_SUPABASE_URL | Project API URL |
 | NEXT_PUBLIC_EVENTSPHERE_SUPABASE_PUBLISHABLE_KEY | Publishable client key |
 | EVENTSPHERE_SUPABASE_SECRET_KEY | Server-only privileged reads including counts and aggregates |
 
-Never prefix the secret with NEXT_PUBLIC, commit it or put it in browser code or logs. lib/supabase/server-clients.ts pins the project URL. Running locally with production configuration still reaches production. Use only mocks or an approved isolated project for writes. For staging, review and change the pin in the isolated checkout only.
+Never prefix the secret with NEXT_PUBLIC, commit it or put it in browser code or logs. The endpoint validator checks the environment, reference and Vercel branch. Local app operations reach DEV. Use isolated tests for writes.
 
 Run `npm run dev` and open http://localhost:3000. Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` and `npm start` for production-like checks. On PowerShell use npm.cmd if script execution is restricted. Build needs font access. Tests use in-memory PGlite with stub Auth and cover ownership, search, permissions and admin workflows. The separate synthetic-dataset test executes the seed in memory and is excluded from release checks.
 
 ## Database history
 
-Production is already migrated through 014. **Do not replay migrations or regenerate data for this release.** A fresh isolated instance needs Supabase Auth and the original events and registrations schema from a trusted baseline before 001. The repository is not a complete blank-database bootstrap.
-
-Use scripts/ in numeric order in the SQL Editor as database owner, one reviewed file at a time, with a backup and a stop on unexpected results.
+DEV already has the schema through 014. Never replay bootstrap there. For an empty project use [the installation guide](docs/PRODUCTION_SETUP.md), including 000 and 012a. Run `node tests/bootstrap.cjs` for a fresh in-memory rehearsal.
 
 | Stage | Change and checkpoint |
 | --- | --- |
@@ -45,7 +45,7 @@ Use scripts/ in numeric order in the SQL Editor as database owner, one reviewed 
 
 ## Deployment and administrator access
 
-Use the existing Vercel Next.js project, review its production branch and build settings, configure all three variables in Production and build again after changes. Keep previews isolated. In Supabase Authentication enable email/password signup and email confirmation. Set Site URL to https://eventsphere-six-navy.vercel.app and allow only approved exact redirect destinations. Keep localhost on development projects. Use the standard confirmation link and return to /login manually after confirmation. There is no app callback route. See [release checklist](RELEASE_CHECKLIST.md) before any push.
+The existing eventsphere project tracks develop. A separate production project will track main. Before the next deployment configure all five variables and verify the [installation guide](docs/PRODUCTION_SETUP.md) and [release checklist](RELEASE_CHECKLIST.md). Each project uses its own Auth Site URL and standard confirmation link followed by manual login.
 
 After deployment, arrange a dedicated evaluation account with the supervisor using a mailbox they control. They sign up with a unique private password and confirm email. Never share owner credentials. Verify their identity and copy the exact confirmed UUID from Supabase Authentication → Users. As the project owner in SQL Editor replace the placeholder with that UUID only. The same process supports additional authorized administrators.
 
