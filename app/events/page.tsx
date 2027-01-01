@@ -6,7 +6,7 @@ import { ExploreFilters } from '@/components/events/explore-filters'
 import { EventGrid, EventGridSkeleton } from '@/components/events/event-grid'
 import { DatabaseError } from '@/components/site/database-error'
 import { DatabaseUnavailableError, searchEvents } from '@/lib/events'
-import { filterValues, parseSearch, searchUrl, type SearchFilters, type Params } from '@/lib/search'
+import { filterValues, parseSearch, reversedDates, searchUrl, type SearchFilters, type Params } from '@/lib/search'
 
 export const metadata: Metadata = {
   title: 'Explore events',
@@ -40,7 +40,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Sear
 }
 
 async function Results({ filters }: { filters: SearchFilters }) {
-  if (filters.from && filters.to && filters.from > filters.to) return <p role="alert">Choose an end date on or after the start date.</p>
+  if (reversedDates(filters)) return <p role="alert">Choose an end date on or after the start date.</p>
   let result
   try {
     result = await searchEvents(filters)

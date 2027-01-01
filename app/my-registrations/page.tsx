@@ -1,13 +1,13 @@
+import { filters, myRegistrations } from '@/lib/registrations'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { CalendarDays, MapPin, Ticket, ArrowUpRight } from 'lucide-react'
-import { authClient, currentAccount } from '@/lib/auth'
+import { currentAccount } from '@/lib/auth'
 import { EventImage } from '@/components/events/event-image'
 import { formatDateTime } from '@/lib/format'
 
 export const metadata = { title: 'My Registrations', robots: { index: false } }
 
-const filters = ['all', 'upcoming', 'ongoing', 'finished', 'archived']
 const button = 'inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/85'
 type Booking = {
   event_id: string
@@ -29,8 +29,7 @@ export default async function Registrations({ searchParams }: {
   const status = filters.find(value => value === params.status) ?? 'all'
   const page = Math.max(1, Math.min(100000, parseInt(params.page ?? '', 10) || 1))
   const href = (p: number) => '/my-registrations?status=' + status + '&page=' + p
-  const db = await authClient()
-  const { data, error } = await db.rpc('my_registrations', { p_filter: status, p_page: page })
+  const { data, error } = await myRegistrations(status,page)
   const bookings: Booking[] = data ?? []
 
   return (

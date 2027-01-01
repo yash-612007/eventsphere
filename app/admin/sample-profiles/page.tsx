@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { adminDb } from '@/lib/admin'
+import { adminDb, samples } from '@/lib/admin'
 
 type Sample = {
   seed_no: number
@@ -17,7 +17,7 @@ export default async function SampleProfiles({searchParams}: {
   const params = await searchParams
   const q = typeof params.q === 'string' ? params.q.trim().slice(0,80) : ''
   const requested = typeof params.page === 'string' && /^[1-9]\d{0,4}$/.test(params.page) ? Number(params.page) : 1
-  const {data,error} = await db.rpc('admin_sample_profiles',{p_search:q,p_page:requested})
+  const {data,error} = await samples(db,q,requested)
   if (error || !data) return <p className="panel" role="alert">Synthetic profiles are unavailable. Check the connection and migration 012.</p>
   const {rows,page,total}: {rows:Sample[];page:number;total:number} = data
   const pages = Math.max(1,Math.ceil(total/25))

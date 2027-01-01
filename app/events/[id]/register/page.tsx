@@ -9,9 +9,8 @@ import { RegisterForm } from '@/components/register/register-form'
 import { DatabaseError } from '@/components/site/database-error'
 import {
   DatabaseUnavailableError,
-  getConfirmedCounts,
+  availability,
   getEventById,
-  registrationState,
 } from '@/lib/events'
 import { formatDateTime, formatPrice } from '@/lib/format'
 import type { EventRecord } from '@/lib/constants'
@@ -49,10 +48,8 @@ export default async function RegisterPage({ params }: { params: Params }) {
   }
   if (!event) notFound()
 
-  const counts = await getConfirmedCounts([event.id])
-  const registered = counts?.get(event.id) ?? (counts ? 0 : null)
-  const seatsLeft = event.capacity != null && registered != null ? Math.max(event.capacity - registered, 0) : null
-  const state = registrationState(event, seatsLeft)
+  const state = await availability(event)
+  const {seatsLeft} = state
   const when = formatDateTime(event.start_time)
   const where = `${event.venue}, ${event.city}`
 

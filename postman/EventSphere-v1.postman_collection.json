@@ -1,0 +1,837 @@
+{
+  "info": {
+    "name": "EventSphere v1 - select individual requests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.request.method !== 'GET' && (pm.environment.get('target') !== 'DEV' || pm.environment.get('enableWrites') !== 'true')) pm.execution.skipRequest();",
+          "if (pm.request.method !== 'GET' && pm.request.url.toString().match(/auth\\/(login|signup)$/)) {",
+          "  const email = pm.variables.get('email'), password = pm.variables.get('password');",
+          "  if (!email || !password) pm.execution.skipRequest();",
+          "  const signup = pm.request.url.toString().endsWith('/signup');",
+          "  pm.variables.set('authPayload',JSON.stringify(signup ? {email,password,confirm:password,name:'Example User'} : {email,password}));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "GET events",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/events",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET events/:id",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/events/{{eventId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET events/:id/speakers",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/events/{{eventId}}/speakers",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET events/:id/related",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/events/{{eventId}}/related",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET events/:id/availability",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/events/{{eventId}}/availability",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET events/featured",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/events/featured",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET events/upcoming",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/events/upcoming",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET events/trending",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/events/trending",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET categories",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/categories",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET filters",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/filters",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST auth/signup",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/signup",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-EventSphere-CSRF",
+            "value": "1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{authPayload}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([201,202]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST auth/login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-EventSphere-CSRF",
+            "value": "1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{authPayload}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET auth/me",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/me",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST auth/logout",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/logout",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-EventSphere-CSRF",
+            "value": "1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET admin/events",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/events",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST admin/events",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/events",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-EventSphere-CSRF",
+            "value": "1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"EventSphere DEV Workshop\",\n  \"category\": \"Technology\",\n  \"city\": \"Hyderabad\",\n  \"description\": \"Manual API verification\",\n  \"venue\": \"Hall A\",\n  \"organizer\": \"Example\",\n  \"image_url\": \"\",\n  \"start_time\": \"2099-01-02T10:00\",\n  \"end_time\": \"2099-01-02T12:00\",\n  \"registration_deadline\": \"2099-01-02T09:00\",\n  \"price\": \"0\",\n  \"capacity\": \"20\",\n  \"highlights\": \"Demo\\nQuestions\",\n  \"is_featured\": false,\n  \"speakerIds\": []\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([201]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))",
+              "if (pm.response.code === 201) pm.environment.set(\"eventId\",pm.response.json().data.id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET admin/events/:id",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/events/{{eventId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT admin/events/:id",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/admin/events/{{eventId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-EventSphere-CSRF",
+            "value": "1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"EventSphere DEV Workshop Edited\",\n  \"category\": \"Technology\",\n  \"city\": \"Hyderabad\",\n  \"description\": \"Manual API verification\",\n  \"venue\": \"Hall A\",\n  \"organizer\": \"Example\",\n  \"image_url\": \"\",\n  \"start_time\": \"2099-01-02T10:00\",\n  \"end_time\": \"2099-01-02T12:00\",\n  \"registration_deadline\": \"2099-01-02T09:00\",\n  \"price\": \"0\",\n  \"capacity\": \"20\",\n  \"highlights\": \"Demo\\nQuestions\",\n  \"is_featured\": false,\n  \"speakerIds\": []\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST admin/events/:id/archive",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/events/{{eventId}}/archive",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-EventSphere-CSRF",
+            "value": "1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST admin/events/:id/restore",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/events/{{eventId}}/restore",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-EventSphere-CSRF",
+            "value": "1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET admin/speakers",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/speakers",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST admin/speakers",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/speakers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-EventSphere-CSRF",
+            "value": "1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Example Speaker\",\n  \"designation\": \"\",\n  \"organization\": \"\",\n  \"biography\": \"\",\n  \"image_url\": \"\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([201]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))",
+              "if (pm.response.code === 201) pm.environment.set(\"speakerId\",pm.response.json().data.id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET admin/speakers/options",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/speakers/options",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET admin/speakers/:id",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/speakers/{{speakerId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT admin/speakers/:id",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/admin/speakers/{{speakerId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-EventSphere-CSRF",
+            "value": "1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Edited Speaker\",\n  \"designation\": \"\",\n  \"organization\": \"\",\n  \"biography\": \"\",\n  \"image_url\": \"\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET admin/stats",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/stats",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET admin/sample-profiles",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/sample-profiles",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST events/:id/registrations",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/events/{{eventId}}/registrations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "X-EventSphere-CSRF",
+            "value": "1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Example User\",\n  \"phone\": \"9876543210\",\n  \"consent\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([201]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET me/registrations",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/me/registrations",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Combined event filters",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/events?q=Workshop&city=Hyderabad&category=Technology&status=upcoming&price=free&sort=earliest&page=1",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([200]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unauthorized - clear cookies first",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/me",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([401]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Forbidden - sign in as ordinary user",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/stats",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.expect(pm.response.code).to.be.oneOf([403]))",
+              "pm.test(\"JSON envelope\", () => pm.expect(pm.response.json().success).to.eql(pm.response.code < 400))"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

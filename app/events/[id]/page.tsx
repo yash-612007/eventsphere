@@ -9,10 +9,9 @@ import { CategoryIcon } from '@/components/events/category-icon'
 import { DatabaseError } from '@/components/site/database-error'
 import {
   DatabaseUnavailableError,
-  getConfirmedCounts,
+  availability,
   getEventById,
   getRelatedEvents,
-  registrationState,
 } from '@/lib/events'
 import { formatDateTime, formatDuration, formatPrice, formatTime } from '@/lib/format'
 import { eventStatus, type EventRecord } from '@/lib/constants'
@@ -48,14 +47,11 @@ export default async function EventDetailsPage({ params }: { params: Params }) {
   }
   if (!event) notFound()
 
-  const [counts, related] = await Promise.all([
-    getConfirmedCounts([event.id]),
+  const [state, related] = await Promise.all([
+    availability(event),
     getRelatedEvents(event).catch(() => [] as EventRecord[]),
   ])
-  const registered = counts?.get(event.id) ?? (counts ? 0 : null)
-  const seatsLeft =
-    event.capacity != null && registered != null ? Math.max(event.capacity - registered, 0) : null
-  const state = registrationState(event, seatsLeft)
+  const {registered,seatsLeft} = state
   const duration = formatDuration(event.start_time, event.end_time)
   const highlights = (event.highlights ?? []).filter(Boolean)
 

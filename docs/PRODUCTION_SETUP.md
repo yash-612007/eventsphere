@@ -15,12 +15,11 @@ Keep the existing DEV project and data intact. Never restore a DEV backup into P
 | NEXT_PUBLIC_EVENTSPHERE_SUPABASE_URL | https://zjbhaeogmbopjpupdyfy.supabase.co | https://<new-ref>.supabase.co |
 | NEXT_PUBLIC_EVENTSPHERE_SUPABASE_PUBLISHABLE_KEY | DEV publishable key | PROD publishable key |
 | EVENTSPHERE_SUPABASE_SECRET_KEY | DEV server key | PROD server key |
+| EVENTSPHERE_API_ORIGINS | http://localhost:3000 locally or https://dev.example.com on hosted DEV | https://app.example.com |
 | Auth Site URL | https://eventsphere-six-navy.vercel.app | Exact new HTTPS origin |
 
-Before deploying the new code on develop, add the two EVENTSPHERE environment and reference
-settings to the existing Vercel project's Production scope. Keep its three current values
-unless separately rotating a credential. Add the same two lines from .env.example to
-an existing ignored .env.local without replacing it. For a new local checkout copy
+Replace the example domains with the exact HTTPS origin for each deployment. Do not mix environments or include paths, wildcards or trailing slashes. Missing EVENTSPHERE_API_ORIGINS blocks REST writes.
+Configure all six settings in the DEV Vercel project's Production scope for develop. Keep matching existing values. Add only missing settings from .env.example to the ignored .env.local. For a new local checkout copy
 .env.example to .env.local and supply DEV keys privately. Local app operations reach DEV.
 Use isolated tests for writes. Never download PROD variables to a workstation.
 
@@ -150,7 +149,7 @@ roles on a disposable instance because SQL Editor ownership can bypass RLS.
    ignored builds, preview scope and domain protection. Keep any initial build inaccessible
    until verified. Use Next.js at repository root, Node 24, pnpm 12.3.4 with frozen
    pnpm-lock.yaml and pnpm run build. Compare with DEV's working build settings.
-2. Set the five project variables above in Production before the approved build, configure
+2. Set the six project variables above in Production before the approved build, configure
    TLS and reserve the final hostname. Secure the server secret. Rebuild after any changes.
    Check logs for configuration failures without printing keys.
 3. Configure email/password and required confirmation separately in each Supabase project.

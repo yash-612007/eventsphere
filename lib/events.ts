@@ -1,4 +1,5 @@
 import 'server-only'
+import type { Speaker } from './admin'
 import { cache } from 'react'
 import type { PostgrestError } from '@supabase/supabase-js'
 import {
@@ -120,3 +121,19 @@ export function registrationState(event: EventRecord, seatsLeft: number | null, 
 }
 
 export { DatabaseUnavailableError }
+
+
+export async function getEventSpeakers(eventId:string) {
+  const {data,error} = await getPublicClient().from('event_speakers')
+    .select('speakers(id,name,designation,organization,biography,image_url)').eq('event_id',eventId)
+  if(error) return null
+  const speakers = (data??[]).flatMap(row=>row.speakers as unknown as Speaker|Speaker[]).filter(Boolean)
+  return speakers.sort((a,b)=>a.name.localeCompare(b.name))
+}
+
+export async function availability(event:EventRecord) {
+  const counts = await getConfirmedCounts([event.id])
+  const registered = counts?.get(event.id) ?? (counts ? 0 : null)
+  const seatsLeft = event.capacity != null && registered != null ? Math.max(event.capacity - registered, 0) : null
+  return {registered,seatsLeft,...registrationState(event,seatsLeft)}
+}
