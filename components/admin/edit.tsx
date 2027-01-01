@@ -29,9 +29,9 @@ export async function EventEditor({id}:{id?:string}) {
         <h2 className="sm:col-span-2">Schedule and admission</h2>
         <label>Starts<input name="start_time" type="datetime-local" step="any" required defaultValue={ist(e?.start_time)}/></label>
         <label>Ends<input name="end_time" type="datetime-local" step="any" required defaultValue={ist(e?.end_time)}/></label>
-        <label>Registration deadline (optional)<input name="registration_deadline" type="datetime-local" step="any" defaultValue={ist(e?.registration_deadline)}/></label>
-        <label>Capacity<input name="capacity" type="number" min="1" placeholder="Unlimited" defaultValue={e?.capacity??''}/></label>
-        <label>Price (₹)<input required name="price" type="number" min="0" step="0.01" defaultValue={e?.price??0}/></label>
+        <label>Registration deadline<input required name="registration_deadline" type="datetime-local" step="any" defaultValue={ist(e?.registration_deadline)}/></label>
+        <label>Capacity<input required name="capacity" type="number" min="1" max="999999999" defaultValue={e?.capacity??''}/></label>
+        <label>Price (₹)<input required name="price" type="number" min="0" max="99999999.99" step="0.01" defaultValue={e?.price??0}/></label>
       </section>
       <section className="panel"><h2 className="mb-3">Speakers</h2>
         <Picker options={options} selected={e?.event_speakers.map(row=>row.speaker_id)??[]}/>

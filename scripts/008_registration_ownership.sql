@@ -30,7 +30,9 @@ create index eventsphere_owner_history on public.registrations(user_id,registere
 
 alter table public.registrations enable row level security;
 revoke all on public.registrations from public,anon,authenticated;
-revoke insert,update,delete,truncate on public.registrations from service_role;
+-- The server now only reads counts and calls trending_events.
+revoke all on public.events, public.registrations from service_role;
+grant select on public.events, public.registrations to service_role;
 grant select on public.registrations to authenticated;
 drop policy if exists eventsphere_private_registrations on public.registrations;
 -- The restrictive guard bounds any additional permissive policies.

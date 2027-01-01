@@ -26,13 +26,15 @@ create function public.eventsphere_admin() returns boolean
 language sql stable security definer set search_path='' as $$
  select exists(select from public.profiles where id=auth.uid() and role='admin')
 $$;
-revoke all on function public.eventsphere_admin() from public;
+revoke all on function public.eventsphere_admin() from public,anon,authenticated,service_role;
 grant execute on function public.eventsphere_admin() to anon, authenticated;
 
 alter table public.events enable row level security;
 alter table public.speakers enable row level security;
 alter table public.event_speakers enable row level security;
-revoke all on public.events, public.speakers, public.event_speakers from public,anon,authenticated;
+revoke all on public.events, public.speakers, public.event_speakers from public,anon,authenticated,service_role;
+-- Retain only the historical registration RPC's event privileges until 008.
+grant select, update(capacity) on public.events to service_role;
 grant select on public.events, public.speakers, public.event_speakers to anon,authenticated;
 grant insert(name,biography,designation,organization,image_url),
  update(name,biography,designation,organization,image_url) on public.speakers to authenticated;
@@ -58,7 +60,7 @@ begin
  if not found then raise exception 'EVENT_NOT_FOUND'; end if;
  return new;
 end $$;
-revoke all on function public.eventsphere_registration_guard() from public,anon,authenticated;
+revoke all on function public.eventsphere_registration_guard() from public,anon,authenticated,service_role;
 create trigger eventsphere_registration_guard before insert on public.registrations
  for each row execute function public.eventsphere_registration_guard();
 
@@ -130,7 +132,7 @@ begin
 end $$;
 
 revoke all on function public.admin_stats(),public.admin_save_event(uuid,jsonb,uuid[]),
- public.admin_archive_event(uuid,boolean) from public,anon,authenticated;
+ public.admin_archive_event(uuid,boolean) from public,anon,authenticated,service_role;
 grant execute on function public.admin_stats(),public.admin_save_event(uuid,jsonb,uuid[]),
  public.admin_archive_event(uuid,boolean) to authenticated;
 notify pgrst,'reload schema';
