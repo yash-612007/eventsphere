@@ -85,6 +85,19 @@ for(const [state,times] of [['upcoming',null],['ongoing',"start_time=now()"],['f
 await exec('reset role')
 assert.deepEqual(await rows('select * from public.registrations where user_id is null'),[{...legacy[0],user_id:null}])
 await verify()
+// PGlite queues these calls on one connection. Check the deployed function
+// body for the row lock separately from the one-seat outcome.
+const fn=(await rows("select prosrc from pg_proc where proname='register_for_event'"))[0].prosrc
+assert.match(fn,/where id=p_event_id for update;[^]*EVENT_FULL[^]*insert into public.registrations/i)
+const last=id.replace(/1$/,'3')
+await exec("insert into public.events(id,title,start_time,end_time,capacity) values('"+last+"','Last',now()+interval '1 day',now()+interval '2 days',1)")
+const attempts=await Promise.allSettled([[id,'changed'],[other,'b']].map(([account,email])=>
+  exec("reset role;set test.account='"+account+"';set role authenticated;"+register(last,email))))
+assert.equal(attempts.filter(r=>r.status==='fulfilled').length,1)
+assert.equal(attempts.find(r=>r.status==='rejected').reason.message,'EVENT_FULL')
+await exec('reset role')
+assert.equal((await rows("select id from public.registrations where event_id='"+last+"'")).length,1)
+console.log('PASS: last-seat submissions and lock ordering')
 console.log('PASS: ownership, grants, RLS, legacy preservation, duplicates, archive, deadline, capacity and history')
 }
 test().catch(error=>{ console.error(error.message,error.where);process.exitCode=1 }).finally(()=>db.close())

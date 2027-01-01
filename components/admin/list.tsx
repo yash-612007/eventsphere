@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { adminDb } from '@/lib/admin'
+import { adminDb, adminList } from '@/lib/admin'
 import { formatDateTime } from '@/lib/format'
 import { ArchiveButton } from './controls'
 
@@ -9,18 +9,7 @@ export async function AdminList({kind,params}:{kind:'events'|'speakers';params:R
   const db = await adminDb()
   const events = kind==='events'
   const base = '/admin/'+kind
-  const page = Math.max(1, Math.min(100000, parseInt(params.page,10)||1))
-  const q = typeof params.q==='string' ? params.q.trim().slice(0,80) : ''
-  const size = 15
-  const field = events?'title':'name'
-  let query = events
-    ? db.from('events').select('id,title,city,start_time,end_time,archived_at',{count:'exact'})
-    : db.from('speakers').select('id,name,organization,designation',{count:'exact'})
-  if(q) query = query.ilike(field,'%'+q.replace(/[\\%_*]/g,'\\$&')+'%')
-  const {data,error,count} = await query.order(events?'start_time':'name',{ascending:!events})
-    .order('id').range((page-1)*size,page*size-1)
-  if(error) throw new Error('List unavailable')
-  const pages = Math.max(1,Math.ceil((count??0)/size))
+  const {data,count,page,q,pages} = await adminList(db,kind,params)
   const url = (p:number)=>base+'?'+new URLSearchParams({q,page:String(p)})
   const notice = typeof params.notice==='string' && Object.hasOwn(notices,params.notice)? notices[params.notice as keyof typeof notices]:null
   const now = new Date().getTime()

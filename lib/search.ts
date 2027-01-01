@@ -43,6 +43,10 @@ export function parseSearch(params: Params, now = new Date()) {
 }
 export type SearchFilters = ReturnType<typeof parseSearch>
 
+export function reversedDates({from,to}:SearchFilters) {
+  return Boolean(from && to && from > to)
+}
+
 export function filterValues(filters: SearchFilters) {
   const { q,speaker,status,city,category,price,sort,date,from,to } = filters
   return { q,speaker,status:status==='all'?'':status,city,category,price,

@@ -9,7 +9,7 @@ export function sessionClient(cookies: CookieMethodsServer) {
   return createServerClient(url, key, {
     cookies,
     cookieOptions: {
-      httpOnly: true, secure: process.env.NODE_ENV === 'production',
+      httpOnly: true, secure: process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL),
       sameSite: 'lax', path: '/',
     },
   })

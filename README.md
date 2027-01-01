@@ -23,10 +23,11 @@ Use .env.example for local development. Keep an existing ignored .env.local and 
 | NEXT_PUBLIC_EVENTSPHERE_SUPABASE_URL | Project API URL |
 | NEXT_PUBLIC_EVENTSPHERE_SUPABASE_PUBLISHABLE_KEY | Publishable client key |
 | EVENTSPHERE_SUPABASE_SECRET_KEY | Server-only privileged reads including counts and aggregates |
+| EVENTSPHERE_API_ORIGINS | Exact allowed origins for [REST writes](docs/API.md). Use http://localhost:3000 locally and the dedicated HTTPS origin on each hosted environment. |
 
 Never prefix the secret with NEXT_PUBLIC, commit it or put it in browser code or logs. The endpoint validator checks the environment, reference and Vercel branch. Local app operations reach DEV. Use isolated tests for writes.
 
-Run `npm run dev` and open http://localhost:3000. Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` and `npm start` for production-like checks. On PowerShell use npm.cmd if script execution is restricted. Build needs font access. Tests use in-memory PGlite with stub Auth and cover ownership, search, permissions and admin workflows. The separate synthetic-dataset test executes the seed in memory and is excluded from release checks.
+Run `npm run dev` and open http://localhost:3000. Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` and `npm start` for production-like checks. On PowerShell use npm.cmd if script execution is restricted. Build needs font access. Tests use in-memory PGlite with stub Auth and cover ownership, search, permissions and admin workflows. Also run `node tests/api.cjs`, `node tests/bootstrap.cjs` and `node tests/synthetic-dataset.cjs` for offline API, installation and seed checks.
 
 ## Database history
 
@@ -45,7 +46,7 @@ DEV already has the schema through 014. Never replay bootstrap there. For an emp
 
 ## Deployment and administrator access
 
-The existing eventsphere project tracks develop. A separate production project will track main. Before the next deployment configure all five variables and verify the [installation guide](docs/PRODUCTION_SETUP.md) and [release checklist](RELEASE_CHECKLIST.md). Each project uses its own Auth Site URL and standard confirmation link followed by manual login.
+The existing eventsphere project tracks develop. A separate production project will track main. Before the next deployment configure all six variables and verify the [installation guide](docs/PRODUCTION_SETUP.md) and [release checklist](RELEASE_CHECKLIST.md). Each project uses its own Auth Site URL and standard confirmation link followed by manual login.
 
 After deployment, arrange a dedicated evaluation account with the supervisor using a mailbox they control. They sign up with a unique private password and confirm email. Never share owner credentials. Verify their identity and copy the exact confirmed UUID from Supabase Authentication → Users. As the project owner in SQL Editor replace the placeholder with that UUID only. The same process supports additional authorized administrators.
 

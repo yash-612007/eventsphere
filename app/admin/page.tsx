@@ -1,6 +1,6 @@
 ﻿import Link from 'next/link'
 import { CalendarDays, Clock, Radio, CheckCircle2, Users, Ticket, Mic2, Archive, Database, Link2 } from 'lucide-react'
-import { adminDb } from '@/lib/admin'
+import { adminDb, stats } from '@/lib/admin'
 
 const metrics = [
   ['total','Total events',CalendarDays],['upcoming','Upcoming',Clock],['ongoing','Ongoing',Radio],
@@ -11,7 +11,7 @@ const metrics = [
 
 export default async function Dashboard() {
   const db = await adminDb()
-  const {data,error} = await db.rpc('admin_stats')
+  const {data,error} = await stats(db)
   if(error || !data) throw new Error('Dashboard unavailable')
   return <>
     <div className="row mb-7">
